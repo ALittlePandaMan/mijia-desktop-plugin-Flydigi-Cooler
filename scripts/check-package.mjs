@@ -13,9 +13,18 @@ assert.equal(manifest.id, 'flydigi-cooler');
 assert.equal(manifest.host, '>=0.1.5');
 assert.equal(manifest.pluginApi, 2);
 assert.equal(manifest.extensions.icon, 'assets/icon.png');
-const header = manifest.extensions.views['bs2-pro'].headerLayout;
+const view = manifest.extensions.views['bs2-pro'];
+const header = view.headerLayout;
 assert.deepEqual(header.metrics, ['cpu-temperature', 'gpu-temperature']);
 assert.deepEqual(header.status, ['actual-rpm', 'supply-voltage']);
+const supplyLimit = 'supply-cap';
+assert.ok(!view.summary.includes(supplyLimit));
+assert.deepEqual(
+  view.sections.flatMap(section => section.items)
+    .filter(item => item.controls.includes(supplyLimit))
+    .map(item => item.kind),
+  ['hidden'],
+);
 
 const { instance: { exports: wasm } } = await WebAssembly.instantiate(read('adapter.wasm'));
 const encoder = new TextEncoder();
@@ -50,6 +59,9 @@ assert.equal(step('cooling-mode', [...standard, pulse, [], frame(0x23, [1]), [],
   { operation: 'write', value: 1 }).type, 'submitted');
 
 const model = manifest.devices.find(device => device.id === 'bs2-pro');
+assert.equal(model.controls.find(control => control.id === 'fan-target').maximumControl, supplyLimit);
+assert.equal(model.controls.find(control => control.id === 'thermal-curve').curve.maximumControl, supplyLimit);
+assert.ok(model.tick.reads.includes(supplyLimit));
 const configuration = Object.fromEntries(model.controls
   .filter(control => Object.hasOwn(control, 'localDefault'))
   .map(control => [control.id, control.localDefault]));

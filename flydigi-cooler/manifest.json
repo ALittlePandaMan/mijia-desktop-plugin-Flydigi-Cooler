@@ -1357,29 +1357,6 @@
                 "icons": {
                   "operating-state": "power"
                 }
-              },
-              {
-                "kind": "readings",
-                "controls": [
-                  "supply-cap"
-                ],
-                "when": [
-                  {
-                    "source": "variant",
-                    "allowed": [
-                      "标准版"
-                    ]
-                  },
-                  {
-                    "source": "cooling-mode",
-                    "allowed": [
-                      1
-                    ]
-                  }
-                ],
-                "icons": {
-                  "supply-cap": "power"
-                }
               }
             ]
           },
@@ -1600,6 +1577,7 @@
                 "controls": [
                   "actual-rpm",
                   "variant",
+                  "supply-cap",
                   "fan-target",
                   "cpu-temperature",
                   "gpu-temperature",
