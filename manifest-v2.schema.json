@@ -1,0 +1,3396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mijia Desktop plugin v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pluginApi",
+    "id",
+    "name",
+    "version",
+    "host",
+    "description",
+    "extensions"
+  ],
+  "properties": {
+    "pluginApi": {
+      "const": 2
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 72
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "host": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "devices": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 192,
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "probes": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/probe"
+      }
+    },
+    "reportProfiles": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 48,
+        "items": {
+          "$ref": "#/$defs/report"
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/setting"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "permissions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "hid",
+              "bluetoothStatus",
+              "https",
+              "bleGatt",
+              "hostTelemetry",
+              "wmi",
+              "ioctl",
+              "display",
+              "localHttp",
+              "serial",
+              "gpu"
+            ]
+          }
+        },
+        "views": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/view"
+          }
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^assets/[a-z0-9][a-z0-9-]{0,63}\\.(png|webp)$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "detailIdentifier": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$" },
+    "detailControlIds": { "type": "array", "maxItems": 128, "uniqueItems": true, "items": { "$ref": "#/$defs/detailIdentifier" } },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+    },
+    "u16": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "byte": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "i32": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendorId",
+        "productId",
+        "usagePage",
+        "usage"
+      ],
+      "properties": {
+        "vendorId": {
+          "$ref": "#/$defs/u16"
+        },
+        "productId": {
+          "$ref": "#/$defs/u16"
+        },
+        "usagePage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "usage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "usagePage": {
+              "minimum": 65280
+            }
+          }
+        },
+        {
+          "properties": {
+            "usagePage": {
+              "const": 1
+            },
+            "usage": {
+              "not": {
+                "enum": [
+                  2,
+                  6,
+                  7
+                ]
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "usagePage": {
+              "enum": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                20,
+                32,
+                64,
+                65,
+                89,
+                128,
+                129,
+                130,
+                132,
+                133,
+                140,
+                141,
+                142,
+                144,
+                145,
+                146,
+                61904
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max",
+        "step"
+      ],
+      "properties": {
+        "min": {
+          "$ref": "#/$defs/i32"
+        },
+        "max": {
+          "$ref": "#/$defs/i32"
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/i32"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "id",
+        "length",
+        "operations"
+      ],
+      "properties": {
+        "direction": {
+          "enum": [
+            "getFeature",
+            "setFeature",
+            "input",
+            "output"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/byte"
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "prefix": {
+          "type": "array",
+          "maxItems": 1023,
+          "items": {
+            "$ref": "#/$defs/byte"
+          }
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72
+        },
+        "kind": {
+          "enum": [
+            "switch",
+            "enum",
+            "range",
+            "reading",
+            "curve",
+            "color",
+            "palette",
+            "action"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "ranges": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/range"
+          }
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "curve": {
+          "$ref": "#/$defs/curve"
+        },
+        "palette": {
+          "$ref": "#/$defs/palette"
+        },
+        "minimumControl": {
+          "$ref": "#/$defs/id"
+        },
+        "maximumControl": {
+          "$ref": "#/$defs/id"
+        },
+        "metric": {
+          "$ref": "#/$defs/metric"
+        },
+        "hostInfo": {
+          "enum": [
+            "cpuName", "cpuSpecs", "motherboardName", "biosVersion", "memorySummary",
+            "gpuSummary", "storageSummary", "osVersion", "batterySummary"
+          ]
+        },
+        "localDefault": {
+          "type": [
+            "boolean",
+            "integer",
+            "string",
+            "array"
+          ]
+        },
+        "configuration": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "range"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ranges"
+            ],
+            "properties": {
+              "ranges": {
+                "minItems": 1
+              },
+              "options": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ranges": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "enum"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "options"
+            ],
+            "properties": {
+              "options": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "options": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "curve"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "curve"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "curve"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "palette"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "palette"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "palette"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "range"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "minimumControl": false,
+              "maximumControl": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "metric"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "reading"
+              }
+            }
+          }
+        },
+        {
+          "if": { "required": ["hostInfo"] },
+          "then": {
+            "properties": {
+              "kind": { "const": "reading" },
+              "metric": false,
+              "unit": false,
+              "localDefault": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "localDefault"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "switch",
+                  "enum",
+                  "range",
+                  "curve",
+                  "color",
+                  "palette"
+                ]
+              },
+              "metric": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "action"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "configuration": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "controls"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72
+        },
+        "interfaces": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/selector"
+          }
+        },
+        "reports": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/report"
+          }
+        },
+        "controls": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/control"
+          },
+          "anyOf": [
+            {
+              "maxItems": 0
+            },
+            {
+              "contains": {
+                "properties": {
+                  "kind": {
+                    "not": {
+                      "const": "action"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "probe": {
+          "$ref": "#/$defs/id"
+        },
+        "reportProfile": {
+          "$ref": "#/$defs/id"
+        },
+        "deviceType": {
+          "enum": [
+            "mouse",
+            "keyboard",
+            "controller",
+            "audio",
+            "keypad",
+            "ups",
+            "other"
+          ]
+        },
+        "connection": {
+          "enum": [
+            "usb",
+            "receiver",
+            "bluetooth"
+          ]
+        },
+        "bluetoothNames": {
+          "type": "array",
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "bleGatt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serviceUuid",
+            "channels"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "pairedOnly": {
+              "type": "boolean"
+            },
+            "serviceUuid": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+              "not": {
+                "const": "00001812-0000-1000-8000-00805f9b34fb"
+              }
+            },
+            "channels": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 48,
+              "items": {
+                "$ref": "#/$defs/gattChannel"
+              }
+            }
+          }
+        },
+        "tick": {
+          "$ref": "#/$defs/tick"
+        },
+        "system": {
+          "$ref": "#/$defs/system"
+        },
+        "ticks": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 4,
+          "propertyNames": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "not": {
+                  "const": "default"
+                }
+              }
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/tick"
+          }
+        },
+        "localHttp": {
+          "$ref": "#/$defs/localHttp"
+        },
+        "serial": {
+          "$ref": "#/$defs/serial"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "allOf": [
+              {
+                "required": [
+                  "reportProfile"
+                ]
+              },
+              {
+                "required": [
+                  "reports"
+                ],
+                "properties": {
+                  "reports": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "controls": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "interfaces"
+                ],
+                "properties": {
+                  "interfaces": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "reportProfile"
+                ]
+              },
+              {
+                "required": [
+                  "reports"
+                ],
+                "properties": {
+                  "reports": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "interfaces"
+          ],
+          "properties": {
+            "interfaces": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "bleGatt"
+          ]
+        },
+        {
+          "required": [
+            "system"
+          ]
+        },
+        {
+          "required": [
+            "localHttp"
+          ]
+        },
+        {
+          "required": [
+            "serial"
+          ]
+        }
+      ]
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "reports"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "reports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/report"
+              },
+              {
+                "properties": {
+                  "operations": {
+                    "const": [
+                      "read"
+                    ]
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "direction": {
+                      "enum": [
+                        "setFeature",
+                        "output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "prefix"
+                  ],
+                  "properties": {
+                    "prefix": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "setting": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "toggle"
+            },
+            "default": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "default"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "text"
+            },
+            "default": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "default"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "number"
+            },
+            "min": {
+              "$ref": "#/$defs/i32"
+            },
+            "max": {
+              "$ref": "#/$defs/i32"
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "default": {
+              "$ref": "#/$defs/i32"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "min",
+            "max",
+            "step",
+            "default"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "choice"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 72
+              },
+              "maxItems": 32,
+              "minItems": 1
+            },
+            "default": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "options",
+            "default"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "secret"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "local"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "kind": {
+              "const": "http"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "maxLength": 1024
+            },
+            "method": {
+              "enum": [
+                "GET",
+                "POST"
+              ]
+            },
+            "bearer": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "kind",
+            "url",
+            "method"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "widget": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "control",
+            "range",
+            "brightness",
+            "discrete",
+            "choices",
+            "switches",
+            "rate",
+            "stages",
+            "stepper",
+            "sleep",
+            "hidden",
+            "readings"
+          ]
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10000
+        },
+        "suffix": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "quickStep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "minimum": {
+          "$ref": "#/$defs/i32"
+        },
+        "offLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72
+        },
+        "icons": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "arrow",
+              "bolt",
+              "circle-off",
+              "clock",
+              "color-circle",
+              "device",
+              "droplet",
+              "fan",
+              "gauge",
+              "grid",
+              "leaf",
+              "light",
+              "light-all-off",
+              "macos",
+              "moon",
+              "palette",
+              "power",
+              "refresh",
+              "room",
+              "rotate-cw",
+              "sliders",
+              "snowflake",
+              "sparkles",
+              "sun",
+              "swing-horizontal",
+              "swing-vertical",
+              "thermometer",
+              "volume",
+              "waves",
+              "wind",
+              "windows"
+            ]
+          },
+          "maxProperties": 32
+        },
+        "omit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/i32"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "headerSwitch": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+        },
+        "when": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/id"
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "boolean"
+                  ]
+                },
+                "maxItems": 32,
+                "minItems": 1
+              },
+              "scoped": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "source",
+              "allowed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "segments": {
+          "type": "boolean"
+        },
+        "taskOption": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "value"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "value": {
+              "type": "integer"
+            }
+          }
+        },
+        "applyAction": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "kind",
+        "controls"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "stepper"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "quickStep": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "range",
+                    "brightness",
+                    "discrete",
+                    "sleep"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scale": false,
+              "suffix": false,
+              "minimum": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "sleep"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "offLabel": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "choices"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "omit": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "control",
+                  "range",
+                  "brightness",
+                  "discrete",
+                  "choices",
+                  "rate",
+                  "stages",
+                  "stepper"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "controls": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sleep"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "controls": {
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "headerSwitch"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "choices",
+                  "rate",
+                  "range",
+                  "brightness",
+                  "discrete",
+                  "stages",
+                  "stepper",
+                  "sleep"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "choices"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "icons": {
+                "propertyNames": {
+                  "pattern": "^(\\*|0|-?[1-9][0-9]{0,9})$"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "readings"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "icons": {
+                "propertyNames": {
+                  "pattern": "^(\\*|[a-z0-9][a-z0-9.-]{0,63})$"
+                },
+                "additionalProperties": {
+                  "not": {
+                    "enum": [
+                      "macos",
+                      "windows"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "choices",
+                    "readings"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "icons": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "view": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": "string",
+          "pattern": "^assets/[a-z0-9][a-z0-9-]{0,63}\\.(png|webp)$"
+        },
+        "connection": {
+          "$ref": "#/$defs/id"
+        },
+        "online": {
+          "type": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        },
+        "battery": {
+          "$ref": "#/$defs/id"
+        },
+        "summary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "readiness": {
+          "$ref": "#/$defs/id"
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/id"
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "boolean"
+                  ]
+                },
+                "maxItems": 32,
+                "minItems": 1
+              },
+              "scoped": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "source",
+              "allowed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stages": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "$ref": "#/$defs/id"
+            },
+            "count": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "remove": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "slots": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "value": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "active",
+            "slots",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 72
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/widget"
+                },
+                "maxItems": 32,
+                "minItems": 0
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 32,
+          "minItems": 0
+        },
+        "detailPage": {
+          "description": "Legacy metadata kept for ZIP validation. Current clients display the declared view with built-in components.",
+          "deprecated": true,
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bridgeVersion", "entry", "files", "read"],
+          "properties": {
+            "bridgeVersion": { "const": 1 },
+            "entry": { "type": "string", "maxLength": 200, "pattern": "^detail/[a-z0-9][a-z0-9./-]*[.]html$" },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": { "type": "string", "maxLength": 200, "pattern": "^(?:detail/|assets/)[a-z0-9][a-z0-9./-]*[.](?:html|css|js|svg|png|webp|woff2)$" }
+            },
+            "read": { "$ref": "#/$defs/detailControlIds" },
+            "write": { "$ref": "#/$defs/detailControlIds" },
+            "actions": { "$ref": "#/$defs/detailControlIds" },
+            "tasks": { "type": "array", "maxItems": 16, "uniqueItems": true, "items": { "$ref": "#/$defs/detailIdentifier" } }
+          }
+        },
+        "headerLayout": {
+          "$ref": "#/$defs/view/properties/productHeader",
+          "description": "Grouped header readings for client 0.1.5 or later. Control cards keep the shared component preset.",
+          "properties": {
+            "metrics": { "uniqueItems": true },
+            "status": { "uniqueItems": true }
+          },
+          "anyOf": [
+            { "properties": { "metrics": { "minItems": 1 } } },
+            { "properties": { "status": { "minItems": 1 } } }
+          ]
+        },
+        "productHeader": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metrics",
+            "status",
+            "icons"
+          ],
+          "properties": {
+            "metrics": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "status": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "icons": {
+              "type": "object",
+              "maxProperties": 3,
+              "additionalProperties": {
+                "enum": [
+                  "power",
+                  "sun",
+                  "wind",
+                  "swing-horizontal",
+                  "light",
+                  "droplet",
+                  "fan",
+                  "refresh",
+                  "snowflake",
+                  "grid",
+                  "swing-vertical",
+                  "room",
+                  "volume",
+                  "leaf",
+                  "arrow",
+                  "device",
+                  "windows",
+                  "macos",
+                  "moon",
+                  "gauge",
+                  "bolt",
+                  "thermometer",
+                  "sliders",
+                  "waves",
+                  "rotate-cw",
+                  "circle-off",
+                  "color-circle",
+                  "palette",
+                  "sparkles",
+                  "light-all-off",
+                  "clock"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "not": { "required": ["headerLayout", "productHeader"] },
+      "dependentRequired": {
+        "connection": [
+          "online"
+        ],
+        "online": [
+          "connection"
+        ]
+      }
+    },
+    "gattChannel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "characteristicUuid",
+        "direction",
+        "maxLength",
+        "operations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "characteristicUuid": {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+            },
+            {
+              "not": {
+                "enum": [
+                  "00002a22-0000-1000-8000-00805f9b34fb",
+                  "00002a32-0000-1000-8000-00805f9b34fb",
+                  "00002a33-0000-1000-8000-00805f9b34fb",
+                  "00002a4a-0000-1000-8000-00805f9b34fb",
+                  "00002a4b-0000-1000-8000-00805f9b34fb",
+                  "00002a4c-0000-1000-8000-00805f9b34fb",
+                  "00002a4d-0000-1000-8000-00805f9b34fb",
+                  "00002a4e-0000-1000-8000-00805f9b34fb"
+                ]
+              }
+            }
+          ]
+        },
+        "direction": {
+          "enum": [
+            "read",
+            "writeWithResponse",
+            "writeWithoutResponse",
+            "notify"
+          ]
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "prefix": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/byte"
+          }
+        },
+        "serviceUuid": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+          "not": {
+            "const": "00001812-0000-1000-8000-00805f9b34fb"
+          }
+        }
+      }
+    },
+    "curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        },
+        "xUnit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "y": {
+          "$ref": "#/$defs/range"
+        },
+        "monotonic": {
+          "enum": [
+            "increasing",
+            "decreasing"
+          ]
+        },
+        "maximumControl": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minColors",
+        "maxColors"
+      ],
+      "properties": {
+        "minColors": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "maxColors": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        }
+      }
+    },
+    "metric": {
+      "enum": [
+        "cpuTemperature",
+        "cpuUtilization",
+        "gpuTemperature",
+        "gpuUtilization",
+        "memoryUtilization",
+        "gpuPower",
+        "gpuFanSpeed",
+        "cpuPower", "cpuFrequency", "cpuFanSpeed", "systemFanSpeed",
+        "gpuHotspotTemperature", "gpuFrequency", "gpuFanRpm", "diskTemperature"
+      ]
+    },
+    "tick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "intervalMs",
+        "reads",
+        "writes"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72
+        },
+        "intervalMs": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 60000
+        },
+        "reads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "writes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "stopOn": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "control",
+            "value"
+          ],
+          "properties": {
+            "control": {
+              "$ref": "#/$defs/id"
+            },
+            "value": {}
+          }
+        },
+        "keepAliveMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 60000
+        },
+        "replyOnly": {
+          "type": "boolean"
+        },
+        "afterControl": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channels",
+        "operations"
+      ],
+      "properties": {
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "models": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "channels": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "control",
+              "operation"
+            ],
+            "properties": {
+              "capability": {
+                "enum": [
+                  "wmi",
+                  "ioctl",
+                  "display",
+                  "gpu"
+                ]
+              },
+              "control": {
+                "$ref": "#/$defs/id"
+              },
+              "operation": {
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "optional": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "match": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/systemSelector"
+          }
+        },
+        "operations": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/systemOperation"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "models"
+          ]
+        },
+        {
+          "required": [
+            "match"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "required": [
+                "manufacturer"
+              ]
+            }
+          },
+          "then": {
+            "required": [
+              "match"
+            ],
+            "properties": {
+              "match": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "boardManufacturer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "boardProductPrefix"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "gpu"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "requiredWmiClasses"
+                      ],
+                      "properties": {
+                        "requiredWmiClasses": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "systemSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "familyPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "versionPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "modelPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "requiredWmiClasses": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "namespace",
+              "class"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "namespace": {
+                "enum": [
+                  "wmi",
+                  "cimv2"
+                ]
+              },
+              "class": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+              }
+            }
+          }
+        },
+        "boardManufacturer": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "boardProductPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "gpu": {
+          "enum": [
+            "nvidia",
+            "amd",
+            "any"
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "familyPrefix"
+          ]
+        },
+        {
+          "required": [
+            "versionPrefix"
+          ]
+        },
+        {
+          "required": [
+            "modelPrefix"
+          ]
+        },
+        {
+          "required": [
+            "boardManufacturer"
+          ]
+        },
+        {
+          "required": [
+            "boardProductPrefix"
+          ]
+        },
+        {
+          "required": [
+            "gpu"
+          ]
+        },
+        {
+          "required": [
+            "requiredWmiClasses"
+          ],
+          "properties": {
+            "requiredWmiClasses": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "localHttp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "addressSetting",
+        "channels"
+      ],
+      "properties": {
+        "addressSetting": {
+          "$ref": "#/$defs/id"
+        },
+        "channels": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 256,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control",
+              "operation",
+              "method",
+              "path",
+              "maxRequest",
+              "maxResponse"
+            ],
+            "properties": {
+              "control": {
+                "$ref": "#/$defs/id"
+              },
+              "operation": {
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "method": {
+                "enum": [
+                  "GET",
+                  "POST"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^/(?!/)[a-zA-Z0-9/_~.?=&-]*$"
+              },
+              "maxRequest": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2048
+              },
+              "maxResponse": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2048
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "operation": {
+                    "const": "read"
+                  },
+                  "method": {
+                    "const": "GET"
+                  },
+                  "maxRequest": {
+                    "const": 0
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "operation": {
+                    "const": "write"
+                  },
+                  "method": {
+                    "const": "POST"
+                  },
+                  "maxRequest": {
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "serial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendorId",
+        "productId",
+        "baudRate",
+        "maxFrame",
+        "channels"
+      ],
+      "properties": {
+        "vendorId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "productId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "baudRate": {
+          "type": "integer",
+          "minimum": 1200,
+          "maximum": 3000000
+        },
+        "maxFrame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "channels": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 256,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "control",
+              "operation",
+              "direction",
+              "length"
+            ],
+            "properties": {
+              "control": {
+                "$ref": "#/$defs/id"
+              },
+              "operation": {
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "direction": {
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "length": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1024
+              },
+              "prefix": {
+                "type": "array",
+                "maxItems": 1024,
+                "items": {
+                  "$ref": "#/$defs/byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "systemGuard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "method",
+        "output"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+        },
+        "method": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+        },
+        "output": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+        },
+        "equals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "targetMasks": {
+          "type": "object",
+          "maxProperties": 32,
+          "propertyNames": {
+            "pattern": "^(0|[1-9][0-9]{0,9})$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "minProperties": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "equals"
+          ]
+        },
+        {
+          "required": [
+            "targetMasks"
+          ]
+        }
+      ]
+    },
+    "systemWmiArgument": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "constant"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "min",
+            "max",
+            "step"
+          ],
+          "properties": {
+            "kind": {
+              "const": "integer"
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "mapping"
+            },
+            "values": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 32,
+              "propertyNames": {
+                "pattern": "^(true|false|0|[1-9][0-9]{0,9})$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "length"
+          ],
+          "properties": {
+            "kind": {
+              "const": "bytes"
+            },
+            "length": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          }
+        }
+      ]
+    },
+    "systemOperation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "readDisplayRates"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "rates"
+          ],
+          "properties": {
+            "kind": {
+              "const": "setDisplayRate"
+            },
+            "rates": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 24,
+                "maximum": 1000
+              },
+              "maxItems": 32,
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "namespace",
+            "class",
+            "property"
+          ],
+          "properties": {
+            "kind": {
+              "const": "readWmiInteger"
+            },
+            "namespace": {
+              "enum": [
+                "wmi",
+                "cimv2"
+              ]
+            },
+            "class": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            },
+            "property": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            }
+          },
+          "if": {
+            "properties": {
+              "namespace": {
+                "const": "cimv2"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "class": {
+                "pattern": "^[Ww][Ii][Nn]32_([Bb][Aa][Tt][Tt][Ee][Rr][Yy]|[Bb][Aa][Ss][Ee][Bb][Oo][Aa][Rr][Dd]|[Bb][Ii][Oo][Ss]|[Cc][Oo][Mm][Pp][Uu][Tt][Ee][Rr][Ss][Yy][Ss][Tt][Ee][Mm]|[Pp][Hh][Yy][Ss][Ii][Cc][Aa][Ll][Mm][Ee][Mm][Oo][Rr][Yy]|[Pp][Rr][Oo][Cc][Ee][Ss][Ss][Oo][Rr]|[Vv][Ii][Dd][Ee][Oo][Cc][Oo][Nn][Tt][Rr][Oo][Ll][Ll][Ee][Rr])$"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "class",
+            "method",
+            "operation"
+          ],
+          "properties": {
+            "kind": {
+              "const": "wmiMethod"
+            },
+            "class": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            },
+            "method": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            },
+            "operation": {
+              "enum": [
+                "read",
+                "write"
+              ]
+            },
+            "arguments": {
+              "type": "object",
+              "maxProperties": 8,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/systemWmiArgument"
+              }
+            },
+            "output": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            },
+            "status": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            },
+            "guard": {
+              "$ref": "#/$defs/systemGuard"
+            },
+            "acRequiredValues": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "maxItems": 8,
+              "minItems": 0
+            },
+            "supplyGuard": {
+              "$ref": "#/$defs/systemGuard"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "deviceName",
+            "operation",
+            "code"
+          ],
+          "properties": {
+            "kind": {
+              "const": "deviceIoctl"
+            },
+            "deviceName": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+            },
+            "operation": {
+              "enum": [
+                "read",
+                "write"
+              ]
+            },
+            "code": {
+              "type": "integer",
+              "minimum": 2147483648,
+              "maximum": 4294967292,
+              "multipleOf": 4
+            },
+            "input": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "maxItems": 64
+            },
+            "outputBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "write": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "offset",
+                "argument"
+              ],
+              "properties": {
+                "offset": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 63
+                },
+                "width": {
+                  "enum": [
+                    1,
+                    4
+                  ]
+                },
+                "argument": {
+                  "$ref": "#/$defs/systemWmiArgument"
+                }
+              }
+            },
+            "read": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "offset"
+              ],
+              "properties": {
+                "offset": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 63
+                },
+                "width": {
+                  "enum": [
+                    1,
+                    4
+                  ]
+                },
+                "shift": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                "mask": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                },
+                "equals": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "control"
+          ],
+          "properties": {
+            "kind": {
+              "const": "gpuPower"
+            },
+            "control": {
+              "enum": [
+                "powerLimitWatts",
+                "powerOffsetPercent"
+              ]
+            },
+            "pci": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bus",
+                "device",
+                "function"
+              ],
+              "properties": {
+                "bus": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "device": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                "function": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "domain": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              }
+            },
+            "gpuIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "not": {
+            "required": [
+              "pci",
+              "gpuIndex"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "vendor",
+            "metric"
+          ],
+          "properties": {
+            "kind": {
+              "const": "readGpu"
+            },
+            "vendor": {
+              "enum": [
+                "nvidia",
+                "amd"
+              ]
+            },
+            "pci": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bus",
+                "device",
+                "function"
+              ],
+              "properties": {
+                "bus": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "device": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                "function": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "domain": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              }
+            },
+            "metric": {
+              "enum": [
+                "temperature",
+                "fanPercent",
+                "fanRpm",
+                "powerWatts"
+              ]
+            },
+            "fan": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "gpuIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "not": {
+            "required": [
+              "pci",
+              "gpuIndex"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "vendor",
+            "control"
+          ],
+          "properties": {
+            "kind": {
+              "const": "gpuFan"
+            },
+            "vendor": {
+              "enum": [
+                "nvidia",
+                "amd"
+              ]
+            },
+            "pci": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bus",
+                "device",
+                "function"
+              ],
+              "properties": {
+                "bus": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "device": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 31
+                },
+                "function": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "domain": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              }
+            },
+            "fan": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "gpuIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "control": {
+              "enum": [
+                "fanMode",
+                "fanTargetPercent"
+              ]
+            }
+          },
+          "not": {
+            "required": [
+              "pci",
+              "gpuIndex"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "devices"
+      ],
+      "properties": {
+        "devices": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "extensions": {
+          "required": [
+            "settings"
+          ],
+          "properties": {
+            "settings": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "extensions": {
+          "required": [
+            "actions"
+          ],
+          "properties": {
+            "actions": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "devices"
+        ],
+        "properties": {
+          "devices": {
+            "contains": {
+              "required": [
+                "interfaces"
+              ],
+              "properties": {
+                "interfaces": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "extensions": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "hid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "devices"
+        ],
+        "properties": {
+          "devices": {
+            "contains": {
+              "required": [
+                "bleGatt"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "extensions": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "bleGatt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "devices"
+        ],
+        "properties": {
+          "devices": {
+            "contains": {
+              "anyOf": [
+                {
+                  "required": [
+                    "controls"
+                  ],
+                  "properties": {
+                    "controls": {
+                      "contains": {
+                        "anyOf": [
+                          { "required": ["metric"] },
+                          { "required": ["hostInfo"] }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "tick"
+                  ],
+                  "properties": {
+                    "tick": {
+                      "required": [
+                        "metrics"
+                      ],
+                      "properties": {
+                        "metrics": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "ticks"
+                  ],
+                  "properties": {
+                    "ticks": {
+                      "not": {
+                        "additionalProperties": {
+                          "not": {
+                            "required": [
+                              "metrics"
+                            ],
+                            "properties": {
+                              "metrics": {
+                                "minItems": 1
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "hostTelemetry"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "devices"
+        ],
+        "properties": {
+          "devices": {
+            "contains": {
+              "required": [
+                "system"
+              ],
+              "properties": {
+                "system": {
+                  "required": [
+                    "channels"
+                  ],
+                  "properties": {
+                    "channels": {
+                      "not": {
+                        "additionalProperties": {
+                          "required": [
+                            "capability"
+                          ],
+                          "properties": {
+                            "capability": {
+                              "not": {
+                                "const": "wmi"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "wmi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "devices"
+        ],
+        "properties": {
+          "devices": {
+            "contains": {
+              "required": [
+                "system"
+              ],
+              "properties": {
+                "system": {
+                  "required": [
+                    "channels"
+                  ],
+                  "properties": {
+                    "channels": {
+                      "not": {
+                        "additionalProperties": {
+                          "required": [
+                            "capability"
+                          ],
+                          "properties": {
+                            "capability": {
+                              "not": {
+                                "const": "ioctl"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "ioctl"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "devices"
+        ],
+        "properties": {
+          "devices": {
+            "contains": {
+              "required": [
+                "system"
+              ],
+              "properties": {
+                "system": {
+                  "required": [
+                    "channels"
+                  ],
+                  "properties": {
+                    "channels": {
+                      "not": {
+                        "additionalProperties": {
+                          "required": [
+                            "capability"
+                          ],
+                          "properties": {
+                            "capability": {
+                              "not": {
+                                "const": "display"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "extensions"
+        ],
+        "properties": {
+          "extensions": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "contains": {
+                  "const": "display"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

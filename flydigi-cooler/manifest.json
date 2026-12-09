@@ -1,0 +1,1797 @@
+{
+  "pluginApi": 2,
+  "id": "flydigi-cooler",
+  "name": "飞智散热器",
+  "version": "0.1.0",
+  "host": ">=0.1.5",
+  "description": "通过蓝牙查看转速。BS2 Pro 标准版支持手动调速和温控曲线。",
+  "devices": [
+    {
+      "id": "bs2-pro",
+      "name": "飞智 BS2 Pro",
+      "deviceType": "other",
+      "connection": "bluetooth",
+      "bleGatt": {
+        "name": "FlyDigi BS2PRO",
+        "pairedOnly": true,
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "channels": [
+          {
+            "id": "pulse",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "read",
+              "write"
+            ],
+            "maxLength": 255,
+            "prefix": [
+              90,
+              165,
+              239
+            ]
+          },
+          {
+            "id": "variant-query",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "read",
+              "write"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              9,
+              2,
+              11
+            ]
+          },
+          {
+            "id": "variant-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "read",
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              9
+            ]
+          },
+          {
+            "id": "fan-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 7,
+            "prefix": [
+              90,
+              165,
+              33,
+              4
+            ]
+          },
+          {
+            "id": "fan-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              33
+            ]
+          },
+          {
+            "id": "smart-start-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              35,
+              2
+            ]
+          },
+          {
+            "id": "smart-start-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              35
+            ]
+          },
+          {
+            "id": "smart-stop-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              36,
+              2
+            ]
+          },
+          {
+            "id": "smart-stop-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              36
+            ]
+          },
+          {
+            "id": "gear-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 6,
+            "prefix": [
+              90,
+              165,
+              8,
+              3
+            ]
+          },
+          {
+            "id": "gear-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              8
+            ]
+          },
+          {
+            "id": "rgb-toggle-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 6,
+            "prefix": [
+              90,
+              165,
+              70,
+              3
+            ]
+          },
+          {
+            "id": "rgb-toggle-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              70
+            ]
+          },
+          {
+            "id": "rgb-status-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "read",
+              "write"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              69,
+              2
+            ]
+          },
+          {
+            "id": "rgb-status-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "read",
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              69
+            ]
+          },
+          {
+            "id": "rgb-prepare-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              65,
+              2
+            ]
+          },
+          {
+            "id": "rgb-prepare-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              65
+            ]
+          },
+          {
+            "id": "rgb-chunk-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 16,
+            "prefix": [
+              90,
+              165,
+              71,
+              13
+            ]
+          },
+          {
+            "id": "rgb-chunk-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              71
+            ]
+          },
+          {
+            "id": "rgb-finish-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              67,
+              2
+            ]
+          },
+          {
+            "id": "rgb-finish-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              67
+            ]
+          },
+          {
+            "id": "auto-start-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 6,
+            "prefix": [
+              90,
+              165,
+              12,
+              3
+            ]
+          },
+          {
+            "id": "auto-start-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              12
+            ]
+          },
+          {
+            "id": "smart-stop-mode-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 6,
+            "prefix": [
+              90,
+              165,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "smart-stop-mode-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              13
+            ]
+          },
+          {
+            "id": "gear-light-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 6,
+            "prefix": [
+              90,
+              165,
+              72,
+              3
+            ]
+          },
+          {
+            "id": "gear-light-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              72
+            ]
+          },
+          {
+            "id": "gear-speed-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 8,
+            "prefix": [
+              90,
+              165,
+              38,
+              5
+            ]
+          },
+          {
+            "id": "gear-speed-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              38
+            ]
+          },
+          {
+            "id": "smart-light-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 6,
+            "prefix": [
+              90,
+              165,
+              68,
+              3
+            ]
+          },
+          {
+            "id": "smart-light-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "write"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              68
+            ]
+          },
+          {
+            "id": "supply-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "read"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              7,
+              2,
+              9
+            ]
+          },
+          {
+            "id": "supply-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "read"
+            ],
+            "maxLength": 24,
+            "prefix": [
+              90,
+              165,
+              7
+            ]
+          },
+          {
+            "id": "speed-send",
+            "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+            "direction": "writeWithResponse",
+            "operations": [
+              "read"
+            ],
+            "maxLength": 5,
+            "prefix": [
+              90,
+              165,
+              34,
+              2,
+              36
+            ]
+          },
+          {
+            "id": "speed-reply",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "read"
+            ],
+            "maxLength": 255,
+            "prefix": [
+              90,
+              165,
+              34
+            ]
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "connection",
+          "label": "连接状态",
+          "kind": "reading"
+        },
+        {
+          "id": "actual-rpm",
+          "label": "实际转速",
+          "kind": "reading",
+          "unit": "rpm"
+        },
+        {
+          "id": "target-rpm",
+          "label": "设备目标转速",
+          "kind": "reading",
+          "unit": "rpm"
+        },
+        {
+          "id": "variant",
+          "label": "设备版本",
+          "kind": "reading"
+        },
+        {
+          "id": "supply-cap",
+          "label": "供电转速上限",
+          "kind": "reading",
+          "unit": "RPM"
+        },
+        {
+          "id": "fan-target",
+          "label": "目标转速",
+          "kind": "range",
+          "unit": "RPM",
+          "ranges": [
+            {
+              "min": 0,
+              "max": 0,
+              "step": 1
+            },
+            {
+              "min": 1300,
+              "max": 4000,
+              "step": 50
+            }
+          ],
+          "maximumControl": "supply-cap"
+        },
+        {
+          "id": "thermal-mode",
+          "label": "温控方案",
+          "kind": "enum",
+          "localDefault": 1,
+          "options": [
+            {
+              "value": 0,
+              "label": "静音"
+            },
+            {
+              "value": 1,
+              "label": "性能"
+            },
+            {
+              "value": 2,
+              "label": "自定义"
+            }
+          ]
+        },
+        {
+          "id": "thermal-curve",
+          "label": "温控曲线",
+          "kind": "curve",
+          "localDefault": [
+            1300,
+            1400,
+            1500,
+            1600,
+            1750,
+            1900,
+            2100,
+            2300
+          ],
+          "unit": "rpm",
+          "curve": {
+            "x": [
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              100
+            ],
+            "xUnit": "°C",
+            "y": {
+              "min": 1300,
+              "max": 4000,
+              "step": 50
+            },
+            "monotonic": "increasing",
+            "maximumControl": "supply-cap"
+          }
+        },
+        {
+          "id": "cpu-temperature",
+          "label": "CPU 温度",
+          "kind": "reading",
+          "unit": "°C",
+          "metric": "cpuTemperature"
+        },
+        {
+          "id": "gpu-temperature",
+          "label": "GPU 温度",
+          "kind": "reading",
+          "unit": "°C",
+          "metric": "gpuTemperature"
+        },
+        {
+          "id": "manual-gear",
+          "label": "固定档位",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 1,
+              "label": "静音"
+            },
+            {
+              "value": 2,
+              "label": "标准"
+            },
+            {
+              "value": 3,
+              "label": "强劲"
+            },
+            {
+              "value": 4,
+              "label": "超频"
+            }
+          ]
+        },
+        {
+          "id": "rgb-enabled",
+          "label": "灯光开关",
+          "kind": "switch"
+        },
+        {
+          "id": "rgb-effect",
+          "label": "灯效",
+          "kind": "enum",
+          "localDefault": 0,
+          "options": [
+            {
+              "value": 4,
+              "label": "流光"
+            },
+            {
+              "value": 2,
+              "label": "旋转"
+            },
+            {
+              "value": 3,
+              "label": "呼吸"
+            },
+            {
+              "value": 0,
+              "label": "单色"
+            },
+            {
+              "value": 1,
+              "label": "多色"
+            },
+            {
+              "value": 5,
+              "label": "智能"
+            }
+          ]
+        },
+        {
+          "id": "rgb-color",
+          "label": "颜色",
+          "kind": "color",
+          "localDefault": "#4477ff"
+        },
+        {
+          "id": "rgb-colors",
+          "label": "颜色",
+          "kind": "palette",
+          "localDefault": [
+            "#4477ff",
+            "#ff5599",
+            "#00bb88"
+          ],
+          "palette": {
+            "minColors": 1,
+            "maxColors": 3
+          }
+        },
+        {
+          "id": "rgb-rotate-colors",
+          "label": "颜色",
+          "kind": "palette",
+          "localDefault": [
+            "#4477ff",
+            "#ff5599",
+            "#00bb88"
+          ],
+          "palette": {
+            "minColors": 1,
+            "maxColors": 6
+          }
+        },
+        {
+          "id": "rgb-breathe-colors",
+          "label": "颜色",
+          "kind": "palette",
+          "localDefault": [
+            "#4477ff",
+            "#ff5599",
+            "#00bb88"
+          ],
+          "palette": {
+            "minColors": 1,
+            "maxColors": 5
+          }
+        },
+        {
+          "id": "rgb-brightness",
+          "label": "亮度",
+          "kind": "range",
+          "localDefault": 60,
+          "ranges": [
+            {
+              "min": 0,
+              "max": 100,
+              "step": 1
+            }
+          ],
+          "unit": "%"
+        },
+        {
+          "id": "rgb-speed",
+          "label": "变化速度",
+          "kind": "enum",
+          "localDefault": 10,
+          "options": [
+            {
+              "value": 15,
+              "label": "慢"
+            },
+            {
+              "value": 10,
+              "label": "标准"
+            },
+            {
+              "value": 5,
+              "label": "快"
+            }
+          ]
+        },
+        {
+          "id": "rgb-apply",
+          "label": "应用灯效",
+          "kind": "action",
+          "configuration": [
+            "rgb-effect",
+            "rgb-color",
+            "rgb-colors",
+            "rgb-rotate-colors",
+            "rgb-breathe-colors",
+            "rgb-brightness",
+            "rgb-speed"
+          ]
+        },
+        {
+          "id": "auto-start",
+          "label": "通电自启",
+          "kind": "switch"
+        },
+        {
+          "id": "smart-stop-mode",
+          "label": "智能启停",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "关闭"
+            },
+            {
+              "value": 1,
+              "label": "即时"
+            },
+            {
+              "value": 2,
+              "label": "延时"
+            }
+          ]
+        },
+        {
+          "id": "gear-light",
+          "label": "档位灯",
+          "kind": "switch"
+        },
+        {
+          "id": "gear-1-speed",
+          "label": "目标转速",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "—"
+            },
+            {
+              "value": 1300,
+              "label": "1,300 rpm"
+            },
+            {
+              "value": 1700,
+              "label": "1,700 rpm"
+            },
+            {
+              "value": 1900,
+              "label": "1,900 rpm"
+            }
+          ]
+        },
+        {
+          "id": "gear-2-speed",
+          "label": "目标转速",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "—"
+            },
+            {
+              "value": 2100,
+              "label": "2,100 rpm"
+            },
+            {
+              "value": 2400,
+              "label": "2,400 rpm"
+            },
+            {
+              "value": 2700,
+              "label": "2,700 rpm"
+            }
+          ]
+        },
+        {
+          "id": "gear-3-speed",
+          "label": "目标转速",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "—"
+            },
+            {
+              "value": 2800,
+              "label": "2,800 rpm"
+            },
+            {
+              "value": 3000,
+              "label": "3,000 rpm"
+            },
+            {
+              "value": 3300,
+              "label": "3,300 rpm"
+            }
+          ]
+        },
+        {
+          "id": "gear-4-speed",
+          "label": "目标转速",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "—"
+            },
+            {
+              "value": 3500,
+              "label": "3,500 rpm"
+            },
+            {
+              "value": 3700,
+              "label": "3,700 rpm"
+            },
+            {
+              "value": 4000,
+              "label": "4,000 rpm"
+            }
+          ]
+        },
+        {
+          "id": "cooling-smart",
+          "label": "智能变频状态",
+          "kind": "reading"
+        },
+        {
+          "id": "smart-light-level",
+          "label": "温度灯效档位",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "0"
+            },
+            {
+              "value": 1,
+              "label": "1"
+            },
+            {
+              "value": 2,
+              "label": "2"
+            },
+            {
+              "value": 3,
+              "label": "3"
+            },
+            {
+              "value": 4,
+              "label": "4"
+            }
+          ]
+        },
+        {
+          "id": "supply-voltage",
+          "kind": "reading",
+          "label": "输入电压",
+          "unit": "V"
+        },
+        {
+          "id": "cooling-mode",
+          "label": "散热模式",
+          "kind": "enum",
+          "options": [
+            {
+              "value": 0,
+              "label": "固定转速"
+            },
+            {
+              "value": 1,
+              "label": "智能变频"
+            }
+          ]
+        },
+        {
+          "id": "operating-state",
+          "kind": "reading",
+          "label": "运行状态"
+        }
+      ],
+      "tick": {
+        "label": "自动温控",
+        "intervalMs": 2000,
+        "reads": [
+          "variant",
+          "cooling-smart",
+          "supply-cap",
+          "fan-target",
+          "thermal-mode",
+          "thermal-curve"
+        ],
+        "writes": [
+          "fan-target"
+        ],
+        "stopOn": [
+          "fan-target",
+          "manual-gear",
+          "smart-stop-mode",
+          "gear-1-speed",
+          "gear-2-speed",
+          "gear-3-speed",
+          "gear-4-speed",
+          "cooling-mode"
+        ],
+        "metrics": [
+          "cpuTemperature",
+          "gpuTemperature"
+        ],
+        "guard": {
+          "control": "variant",
+          "value": "标准版"
+        },
+        "keepAliveMs": 4000
+      },
+      "ticks": {
+        "temperature-light": {
+          "label": "温度联动灯效",
+          "intervalMs": 2000,
+          "reads": [
+            "variant",
+            "rgb-enabled",
+            "cooling-smart"
+          ],
+          "writes": [
+            "smart-light-level"
+          ],
+          "replyOnly": true,
+          "afterControl": "rgb-enabled",
+          "stopOn": [
+            "rgb-enabled",
+            "rgb-apply",
+            "rgb-effect"
+          ],
+          "metrics": [
+            "cpuTemperature",
+            "gpuTemperature"
+          ],
+          "guard": {
+            "control": "rgb-enabled",
+            "value": true
+          }
+        }
+      }
+    },
+    {
+      "id": "bs1",
+      "name": "飞智 BS1",
+      "deviceType": "other",
+      "connection": "bluetooth",
+      "bleGatt": {
+        "name": "Flydigi BS1",
+        "pairedOnly": true,
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "channels": [
+          {
+            "id": "pulse",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "direction": "notify",
+            "operations": [
+              "read"
+            ],
+            "maxLength": 32,
+            "prefix": [
+              90,
+              165,
+              239
+            ]
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "connection",
+          "label": "连接状态",
+          "kind": "reading"
+        },
+        {
+          "id": "actual-rpm",
+          "label": "实际转速",
+          "kind": "reading",
+          "unit": "rpm"
+        },
+        {
+          "id": "target-rpm",
+          "label": "目标转速",
+          "kind": "reading",
+          "unit": "rpm"
+        },
+        {
+          "id": "running",
+          "label": "运行状态",
+          "kind": "reading"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "icon": "assets/icon.png",
+    "permissions": [
+      "bleGatt",
+      "hostTelemetry"
+    ],
+    "views": {
+      "bs2-pro": {
+        "connection": "connection",
+        "online": true,
+        "summary": [
+          "cpu-temperature",
+          "gpu-temperature",
+          "actual-rpm",
+          "supply-voltage"
+        ],
+        "sections": [
+          {
+            "items": [
+              {
+                "kind": "choices",
+                "controls": [
+                  "cooling-mode"
+                ],
+                "icons": {
+                  "0": "fan",
+                  "1": "leaf"
+                },
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  }
+                ],
+                "taskOption": {
+                  "id": "default",
+                  "value": 1
+                }
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "manual-gear"
+                ],
+                "icons": {
+                  "1": "moon",
+                  "2": "fan",
+                  "3": "wind",
+                  "4": "snowflake"
+                },
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      0
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "gear-1-speed"
+                ],
+                "segments": true,
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      0
+                    ]
+                  },
+                  {
+                    "source": "manual-gear",
+                    "allowed": [
+                      1
+                    ]
+                  }
+                ],
+                "omit": [
+                  0
+                ]
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "gear-2-speed"
+                ],
+                "segments": true,
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      0
+                    ]
+                  },
+                  {
+                    "source": "manual-gear",
+                    "allowed": [
+                      2
+                    ]
+                  }
+                ],
+                "omit": [
+                  0
+                ]
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "gear-3-speed"
+                ],
+                "segments": true,
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      0
+                    ]
+                  },
+                  {
+                    "source": "manual-gear",
+                    "allowed": [
+                      3
+                    ]
+                  }
+                ],
+                "omit": [
+                  0
+                ]
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "gear-4-speed"
+                ],
+                "segments": true,
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      0
+                    ]
+                  },
+                  {
+                    "source": "manual-gear",
+                    "allowed": [
+                      4
+                    ]
+                  }
+                ],
+                "omit": [
+                  0
+                ]
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "thermal-mode"
+                ],
+                "icons": {
+                  "0": "moon",
+                  "1": "wind",
+                  "2": "grid"
+                },
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "control",
+                "controls": [
+                  "thermal-curve"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      1
+                    ]
+                  },
+                  {
+                    "source": "thermal-mode",
+                    "allowed": [
+                      2
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "readings",
+                "controls": [
+                  "operating-state"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "EVA"
+                    ]
+                  }
+                ],
+                "icons": {
+                  "operating-state": "power"
+                }
+              },
+              {
+                "kind": "readings",
+                "controls": [
+                  "supply-cap"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "cooling-mode",
+                    "allowed": [
+                      1
+                    ]
+                  }
+                ],
+                "icons": {
+                  "supply-cap": "power"
+                }
+              }
+            ]
+          },
+          {
+            "title": "RGB 灯光",
+            "items": [
+              {
+                "kind": "choices",
+                "controls": [
+                  "rgb-effect"
+                ],
+                "icons": {
+                  "4": "swing-horizontal",
+                  "2": "refresh",
+                  "3": "wind",
+                  "0": "light",
+                  "1": "grid",
+                  "5": "snowflake"
+                },
+                "headerSwitch": "rgb-enabled",
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply",
+                "taskOption": {
+                  "id": "temperature-light",
+                  "value": 5
+                }
+              },
+              {
+                "kind": "brightness",
+                "controls": [
+                  "rgb-brightness"
+                ],
+                "suffix": "%",
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "rgb-effect",
+                    "allowed": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply"
+              },
+              {
+                "kind": "control",
+                "controls": [
+                  "rgb-color"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "rgb-effect",
+                    "allowed": [
+                      0
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply"
+              },
+              {
+                "kind": "control",
+                "controls": [
+                  "rgb-colors"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "rgb-effect",
+                    "allowed": [
+                      1
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply"
+              },
+              {
+                "kind": "control",
+                "controls": [
+                  "rgb-rotate-colors"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "rgb-effect",
+                    "allowed": [
+                      2
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply"
+              },
+              {
+                "kind": "control",
+                "controls": [
+                  "rgb-breathe-colors"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "rgb-effect",
+                    "allowed": [
+                      3
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply"
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "rgb-speed"
+                ],
+                "icons": {
+                  "5": "clock",
+                  "10": "refresh",
+                  "15": "wind"
+                },
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  },
+                  {
+                    "source": "rgb-effect",
+                    "allowed": [
+                      2,
+                      3,
+                      4
+                    ]
+                  }
+                ],
+                "applyAction": "rgb-apply"
+              }
+            ]
+          },
+          {
+            "title": "底座设置",
+            "items": [
+              {
+                "kind": "switches",
+                "controls": [
+                  "gear-light",
+                  "auto-start"
+                ],
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "choices",
+                "controls": [
+                  "smart-stop-mode"
+                ],
+                "icons": {
+                  "0": "light-all-off",
+                  "1": "power",
+                  "2": "clock"
+                },
+                "when": [
+                  {
+                    "source": "variant",
+                    "allowed": [
+                      "标准版"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "items": [
+              {
+                "kind": "hidden",
+                "controls": [
+                  "actual-rpm",
+                  "variant",
+                  "fan-target",
+                  "cpu-temperature",
+                  "gpu-temperature",
+                  "cooling-smart",
+                  "supply-voltage",
+                  "target-rpm",
+                  "rgb-apply"
+                ]
+              }
+            ]
+          }
+        ],
+        "image": "assets/bs2-pro.webp",
+        "rules": {
+          "fan-target": {
+            "source": "variant",
+            "allowed": [
+              "标准版"
+            ]
+          },
+          "thermal-mode": {
+            "source": "cooling-mode",
+            "allowed": [
+              1
+            ]
+          },
+          "thermal-curve": {
+            "source": "thermal-mode",
+            "allowed": [
+              2
+            ]
+          },
+          "manual-gear": {
+            "source": "cooling-mode",
+            "allowed": [
+              0
+            ]
+          },
+          "rgb-enabled": {
+            "source": "variant",
+            "allowed": [
+              "标准版"
+            ]
+          },
+          "auto-start": {
+            "source": "variant",
+            "allowed": [
+              "标准版"
+            ]
+          },
+          "smart-stop-mode": {
+            "source": "variant",
+            "allowed": [
+              "标准版"
+            ]
+          },
+          "gear-light": {
+            "source": "variant",
+            "allowed": [
+              "标准版"
+            ]
+          },
+          "rgb-effect": {
+            "source": "rgb-enabled",
+            "allowed": [
+              true
+            ]
+          },
+          "rgb-brightness": {
+            "source": "rgb-enabled",
+            "allowed": [
+              true
+            ]
+          },
+          "rgb-speed": {
+            "source": "rgb-enabled",
+            "allowed": [
+              true
+            ]
+          },
+          "rgb-apply": {
+            "source": "rgb-enabled",
+            "allowed": [
+              true
+            ]
+          },
+          "rgb-color": {
+            "source": "rgb-effect",
+            "allowed": [
+              0
+            ]
+          },
+          "rgb-colors": {
+            "source": "rgb-effect",
+            "allowed": [
+              1
+            ]
+          },
+          "rgb-rotate-colors": {
+            "source": "rgb-effect",
+            "allowed": [
+              2
+            ]
+          },
+          "rgb-breathe-colors": {
+            "source": "rgb-effect",
+            "allowed": [
+              3
+            ]
+          },
+          "cooling-mode": {
+            "source": "variant",
+            "allowed": [
+              "标准版"
+            ]
+          },
+          "gear-1-speed": {
+            "source": "manual-gear",
+            "allowed": [
+              1
+            ]
+          },
+          "gear-2-speed": {
+            "source": "manual-gear",
+            "allowed": [
+              2
+            ]
+          },
+          "gear-3-speed": {
+            "source": "manual-gear",
+            "allowed": [
+              3
+            ]
+          },
+          "gear-4-speed": {
+            "source": "manual-gear",
+            "allowed": [
+              4
+            ]
+          },
+          "actual-rpm": {
+            "source": "manual-gear",
+            "allowed": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "readiness": "variant",
+        "headerLayout": {
+          "metrics": [
+            "cpu-temperature",
+            "gpu-temperature"
+          ],
+          "status": [
+            "actual-rpm",
+            "supply-voltage"
+          ],
+          "icons": {
+            "actual-rpm": "fan",
+            "supply-voltage": "power"
+          }
+        }
+      },
+      "bs1": {
+        "connection": "connection",
+        "online": true,
+        "summary": [
+          "actual-rpm"
+        ],
+        "sections": [
+          {
+            "items": [
+              {
+                "kind": "readings",
+                "controls": [
+                  "actual-rpm",
+                  "target-rpm",
+                  "running"
+                ],
+                "icons": {
+                  "actual-rpm": "fan",
+                  "target-rpm": "wind",
+                  "running": "power"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

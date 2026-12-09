@@ -1,0 +1,4 @@
+/target/
+/contract/target/
+/dist/
+__pycache__/

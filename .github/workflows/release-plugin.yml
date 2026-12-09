@@ -1,0 +1,57 @@
+name: Release plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'flydigi-cooler/**'
+      - 'sdk/**'
+      - 'contract/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'package.py'
+      - 'manifest-v2.schema.json'
+
+concurrency:
+  group: flydigi-release-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Choose release version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release.py plan
+      - name: Test and build from source
+        if: steps.release.outputs.version != ''
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --workspace --locked
+          cargo test --manifest-path contract/Cargo.toml --locked
+          python3 package.py --host-version 0.1.5 --version "$RELEASE_VERSION"
+          node scripts/check-package.mjs dist/flydigi-cooler/mijia-plugin.zip
+      - name: Publish verified plugin
+        if: steps.release.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
+        run: python3 scripts/release.py publish "$RELEASE_VERSION" "$RELEASE_COMMIT" dist/flydigi-cooler/mijia-plugin.zip
