@@ -1,0 +1,144 @@
+{
+  "hostPlatform": {
+    "os": "windows",
+    "arch": "x64",
+    "target": "windows-x64",
+    "packageKind": "portable",
+    "hostVersion": "0.1.11"
+  },
+  "mock": {
+    "bleDevices": [
+      {
+        "id": "ble://flydigi-bs2pro-01",
+        "name": "FlyDigi BS2PRO",
+        "connected": true,
+        "battery": null,
+        "lowEnergy": true,
+        "paired": true
+      }
+    ],
+    "bleInitialNotifications": [
+      {
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+        "payloadHex": "5aa5ef09420000600960090c",
+        "delayMs": 0
+      }
+    ],
+    "bleWriteRules": [
+      {
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+        "matchPrefixHex": "5aa509020b",
+        "emitNotifications": [
+          {
+            "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "payloadHex": "5aa50903ff0b",
+            "delayMs": 0
+          }
+        ]
+      },
+      {
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+        "matchPrefixHex": "5aa5450247",
+        "emitNotifications": [
+          {
+            "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "payloadHex": "5aa545030149",
+            "delayMs": 0
+          }
+        ]
+      },
+      {
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+        "matchPrefixHex": "5aa50803030e",
+        "emitNotifications": [
+          {
+            "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "payloadHex": "5aa50803010c",
+            "delayMs": 0
+          },
+          {
+            "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "payloadHex": "5aa5ef094400006009b80b68",
+            "delayMs": 0
+          }
+        ]
+      },
+      {
+        "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+        "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+        "matchPrefixHex": "5aa5220224",
+        "emitNotifications": [
+          {
+            "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+            "characteristicUuid": "0000fff1-0000-1000-8000-00805f9b34fb",
+            "payloadHex": "5aa52206b80bb80bae",
+            "delayMs": 5
+          }
+        ]
+      }
+    ],
+    "telemetry": {
+      "cpuTemperature": {
+        "metric": "cpuTemperature",
+        "value": 64,
+        "source": "mockSensor"
+      }
+    },
+    "hostInfo": {
+      "cpuName": "Offline Mock CPU"
+    }
+  },
+  "expectInitialCard": {
+    "cardId": "@plugin:flydigi.bs2-pro:bs2-pro",
+    "subtitle": "已连接 | 2400 rpm",
+    "connection": "connected",
+    "active": true,
+    "largeMax": 3300,
+    "hasShortcut": false
+  },
+  "actions": [
+    {
+      "kind": "cardAction",
+      "deviceId": "bs2-pro",
+      "action": "cycleGear",
+      "expectCard": {
+        "cardId": "@plugin:flydigi.bs2-pro:bs2-pro",
+        "subtitle": "已连接 | 3000 rpm",
+        "connection": "connected",
+        "active": true,
+        "largeMax": 3300,
+        "hasShortcut": false
+      }
+    }
+  ],
+  "expectWrites": [
+    {
+      "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+      "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "payloadHex": "5aa509020b"
+    },
+    {
+      "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+      "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "payloadHex": "5aa5450247"
+    },
+    {
+      "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+      "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "payloadHex": "5aa50803030e"
+    },
+    {
+      "serviceUuid": "0000fff0-0000-1000-8000-00805f9b34fb",
+      "characteristicUuid": "0000fff2-0000-1000-8000-00805f9b34fb",
+      "payloadHex": "5aa5220224"
+    }
+  ]
+}

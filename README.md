@@ -1,42 +1,33 @@
-# 飞智散热器 · 米家 Desktop 插件
+# 飞智 BS2 Pro · 米家 Desktop 插件
 
-在米家 Desktop 中查看飞智散热器状态和主机温度，调节 BS2 Pro 标准版的风速、灯效和底座设置。
-
-[下载 `mijia-plugin.zip`](https://github.com/ALittlePandaMan/mijia-desktop-plugin-Flydigi-Cooler/releases/latest/download/mijia-plugin.zip) · [GitHub Releases](https://github.com/ALittlePandaMan/mijia-desktop-plugin-Flydigi-Cooler/releases)
+通过蓝牙管理飞智 BS2 Pro 标准版的风速、温控曲线和 RGB 灯效。插件 0.1.1 使用 Plugin API v3，需要 Windows 和米家 Desktop 0.1.11 或更高版本。
 
 ## 安装
 
-需要 Windows、支持蓝牙低功耗的适配器和米家 Desktop **0.1.5 或更高版本**。先在 Windows 设置中配对散热器。 [下载米家 Desktop](https://github.com/ALittlePandaMan/mijia-desktop/releases)
+1. 在 Windows 蓝牙设置中配对散热器。
+2. 打开米家 Desktop 的 **设置 → 插件 → 商店**。搜索 **飞智**，或从 [GitHub Releases](https://github.com/ALittlePandaMan/mijia-desktop-plugin-Flydigi-Cooler/releases) 下载 `mijia-plugin.zip`，选择 **本地上传**。
+3. 核对权限后安装并启用插件，在 **设备** 页面打开散热器。
 
-1. 打开 **设置 → 插件 → 商店**。粘贴本仓库或 Release 链接，再点击 **查看插件**。也可以点击 **本地上传**，选择下载的 `mijia-plugin.zip`。
-2. 按界面提示确认安装，在 **已安装** 中启用插件。
-3. 从 **设备** 页面打开飞智散热器。
+仍在使用旧客户端时请保留 [0.1.0](https://github.com/ALittlePandaMan/mijia-desktop-plugin-Flydigi-Cooler/releases/tag/v0.1.0)。升级客户端后需要重新安装和授权新版插件。
 
-## 支持的型号
+## 0.1.1
 
-| 型号 | 功能 |
-| --- | --- |
-| BS2 Pro 标准版 | 查看实际转速、输入电压、CPU 和 GPU 温度。调节固定档位、智能变频、温控曲线、RGB 灯光和底座设置。 |
-| BS2 Pro EVA | 查看转速、输入电压和运行状态。 |
-| BS1 | 查看实际转速、目标转速和运行状态。 |
+- 支持卡片调速和设备详情中的分挡预设、八点温控曲线及灯效设置。
+- 修改预设转速后重新应用当前挡位，切换挡位后短时刷新实时转速。可选转速范围随设备上报的供电能力变化。
+- 仅在识别为 BS2 Pro 标准版后开放写入。温度联动依赖可用的 CPU 或 GPU 温度读数，深度遥测服务仅适用于 Windows x64 安装版。
 
-CPU 和 GPU 温度由米家 Desktop 提供，取决于主机可用的传感器。调速档位取决于散热器当前的供电能力。
+## 离线验证与打包
 
-## 从源码构建
+使用 Node.js、Python 3 和米家 Desktop 仓库提供的 `mijia-plugin-cli`。夹具使用模拟蓝牙和温度数据，实际硬件验证需单独进行。
 
-安装 Rustup 和 Python 3.11 或更高版本，在仓库根目录运行以下命令。打包脚本从源码编译 WASM，并用随附的客户端契约校验清单与最终 ZIP。
-
-```text
-cargo test --workspace --locked
-cargo test --manifest-path contract/Cargo.toml --locked
-python package.py
-node scripts/check-package.mjs dist/flydigi-cooler/mijia-plugin.zip
+```sh
+node --test tests/plugin.test.mjs
+python package.py flydigi-cooler
+mijia-plugin-cli check dist/flydigi-cooler/mijia-plugin.zip
+mijia-plugin-cli test flydigi-cooler --fixture flydigi-cooler/fixtures/offline-card.fixture.json
+mijia-plugin-cli test flydigi-cooler --fixture flydigi-cooler/fixtures/offline-full.fixture.json
 ```
 
-输出文件为 `dist/flydigi-cooler/mijia-plugin.zip`。最后一条命令使用 Node.js 运行离线安装包测试。打包使用的插件契约和 Schema 来自[米家 Desktop v0.1.5](https://github.com/ALittlePandaMan/mijia-desktop/tree/v0.1.5/plugins)。
+## 许可
 
-## 反馈与许可
-
-[提交问题](https://github.com/ALittlePandaMan/mijia-desktop-plugin-Flydigi-Cooler/issues)时可以附上设备型号、供电方式和客户端版本。
-
-插件源码采用 [MIT 许可](LICENSE)。插件图标取自飞智空间站，BS2 Pro 产品图来自飞智。飞智品牌和产品素材归各自权利人所有。本插件为独立项目。
+[MIT](LICENSE)。飞智名称与标识归相应权利人所有。

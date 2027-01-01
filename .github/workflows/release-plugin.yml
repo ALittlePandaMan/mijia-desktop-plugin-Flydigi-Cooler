@@ -1,57 +1,105 @@
 name: Release plugin
-
 on:
-  workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'flydigi-cooler/**'
-      - 'sdk/**'
-      - 'contract/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'rust-toolchain.toml'
+      - 'flydigi-cooler/plugin.json'
+      - 'flydigi-cooler/dist/**'
+      - 'flydigi-cooler/assets/**'
+      - 'tests/**'
       - 'package.py'
-      - 'manifest-v2.schema.json'
-
-concurrency:
-  group: flydigi-release-main
-  cancel-in-progress: false
-
+      - 'scripts/publish-release.py'
+      - '.github/workflows/release-plugin.yml'
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Build an artifact for this stable version without publishing
+        type: string
+        default: ''
+      publish:
+        description: Publish the next patch if the package inputs changed
+        type: boolean
+        default: false
 permissions:
-  contents: write
-
+  contents: read
+concurrency:
+  group: release-plugin-main
+  cancel-in-progress: false
 jobs:
   release:
+    permissions:
+      contents: write
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.package_version != '' && github.sha || 'main' }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Choose release version
-        id: release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Choose the version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release.py plan
-      - name: Test and build from source
-        if: steps.release.outputs.version != ''
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        shell: bash
         run: |
-          rustup target add wasm32-unknown-unknown
-          cargo test --workspace --locked
-          cargo test --manifest-path contract/Cargo.toml --locked
-          python3 package.py --host-version 0.1.5 --version "$RELEASE_VERSION"
-          node scripts/check-package.mjs dist/flydigi-cooler/mijia-plugin.zip
-      - name: Publish verified plugin
-        if: steps.release.outputs.version != ''
+          sha=$(git rev-parse HEAD)
+          if [[ -n "$PACKAGE_VERSION" ]]; then
+            if [[ "$PUBLISH" == "true" || ! "$PACKAGE_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              echo "An explicit stable version is only supported for build-only runs." >&2
+              exit 1
+            fi
+            printf 'sha=%s\nversion=%s\n' "$sha" "$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          manifest_version=$(python3 -c 'import json; print(json.load(open("flydigi-cooler/plugin.json", encoding="utf-8"))["version"])')
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          latest=$(printf '%s\n' "$releases" | awk '/^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/' | sort -V | tail -n 1)
+          if [[ ! "$latest" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable plugin release tag, got $latest" >&2
+            exit 1
+          fi
+          git merge-base --is-ancestor "$latest^{commit}" "$sha"
+          next_patch="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+          version=$(printf '%s\n%s\n' "$next_patch" "$manifest_version" | sort -V | tail -n 1)
+          changed=true
+          if git diff --quiet "$latest" "$sha" -- flydigi-cooler/plugin.json flydigi-cooler/dist flydigi-cooler/assets tests package.py; then
+            changed=false
+          elif [[ "$?" != 1 ]]; then
+            exit 1
+          fi
+          printf 'latest=%s\nsha=%s\nversion=%s\nchanged=%s\n' "$latest" "$sha" "$version" "$changed" >> "$GITHUB_OUTPUT"
+          if [[ "$PUBLISH" == "true" && "$changed" == "true" ]]; then
+            printf 'publish=true\n' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test and package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          node --test tests/plugin.test.mjs
+          python3 package.py flydigi-cooler --version "$VERSION"
+      - name: Upload the built plugin package
+        if: github.event_name == 'workflow_dispatch' && inputs.package_version != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: flydigi-cooler-v${{ steps.version.outputs.version }}
+          path: dist/flydigi-cooler/mijia-plugin.zip
+          if-no-files-found: error
+      - name: Publish the verified package
+        if: steps.version.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
-        run: python3 scripts/release.py publish "$RELEASE_VERSION" "$RELEASE_COMMIT" dist/flydigi-cooler/mijia-plugin.zip
+          REL_TAG: v${{ steps.version.outputs.version }}
+          SOURCE: ${{ steps.version.outputs.sha }}
+          PREVIOUS: ${{ steps.version.outputs.latest }}
+        shell: bash
+        run: |
+          python3 scripts/publish-release.py "$REL_TAG" "$SOURCE" "$PREVIOUS" dist/flydigi-cooler/mijia-plugin.zip

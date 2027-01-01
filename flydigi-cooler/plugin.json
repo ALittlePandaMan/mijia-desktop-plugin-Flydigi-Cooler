@@ -1,0 +1,29 @@
+{
+  "apiVersion": 3,
+  "id": "flydigi.bs2-pro",
+  "name": "飞智 BS2 Pro",
+  "version": "0.1.1",
+  "description": "飞智外设插件：支持飞智 BS2 Pro 散热器实时控制（手动挡位、预设转速、智能温控、RGB 氛围灯），并可扩展适配更多飞智外设。",
+  "author": "Mijia Desktop",
+  "homepage": "https://github.com/ALittlePandaMan/mijia-desktop-plugin-Flydigi-Cooler",
+  "license": "MIT",
+  "minHost": "0.1.11",
+  "icon": "assets/icon.png",
+  "platforms": ["windows"],
+  "runtime": {
+    "kind": "js",
+    "entry": "dist/index.mjs"
+  },
+  "permissions": {
+    "ble": {
+      "serviceUuids": ["0000fff0-0000-1000-8000-00805f9b34fb"],
+      "namePrefixes": ["FlyDigi BS2PRO"]
+    },
+    "telemetry": true,
+    "storage": true,
+    "desktopWidgets": true
+  },
+  "optionalPermissions": {
+    "telemetryService": true
+  }
+}
